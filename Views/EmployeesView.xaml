@@ -1,0 +1,41 @@
+<UserControl x:Class="ArgoTour.Wpf.Views.EmployeesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel LastChildFill="False" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Сотрудники" FontSize="24" FontWeight="SemiBold"/>
+                <TextBox Width="360"
+                         Margin="0,10,0,0"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         materialDesign:HintAssist.Hint="Поиск по ФИО/должности..."
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Top">
+                <Button Content="Обновить" Style="{StaticResource MaterialDesignOutlinedButton}" Command="{Binding LoadCommand}"/>
+                <Button Content="Добавить" Style="{StaticResource MaterialDesignRaisedButton}" Command="{Binding AddCommand}"/>
+                <Button Content="Изменить" Style="{StaticResource MaterialDesignOutlinedButton}" Command="{Binding EditCommand}" IsEnabled="{Binding HasSelection}"/>
+                <Button Content="Удалить" Style="{StaticResource MaterialDesignOutlinedButton}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasSelection}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding EmployeesView}"
+                  SelectedItem="{Binding SelectedEmployee, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ФИО" Binding="{Binding FullName}" Width="*"/>
+                <DataGridTextColumn Header="Должность" Binding="{Binding Position}" Width="240"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

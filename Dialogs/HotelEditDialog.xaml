@@ -1,0 +1,31 @@
+<Window x:Class="ArgoTour.Wpf.Dialogs.HotelEditDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Отель"
+        Width="520" Height="360"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+  <Grid Margin="16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel>
+      <TextBox Style="{StaticResource MaterialDesignOutlinedTextBox}" materialDesign:HintAssist.Hint="Название"
+               Text="{Binding Model.Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+      <TextBox Style="{StaticResource MaterialDesignOutlinedTextBox}" materialDesign:HintAssist.Hint="Страна"
+               Text="{Binding Model.Country, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+      <TextBox Style="{StaticResource MaterialDesignOutlinedTextBox}" materialDesign:HintAssist.Hint="Город"
+               Text="{Binding Model.City, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+      <TextBox Style="{StaticResource MaterialDesignOutlinedTextBox}" materialDesign:HintAssist.Hint="Адрес"
+               Text="{Binding Model.Address, UpdateSourceTrigger=PropertyChanged}"/>
+    </StackPanel>
+
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Content="Отмена" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" IsCancel="True"/>
+      <Button Content="Сохранить" Style="{StaticResource MaterialDesignRaisedButton}" IsDefault="True" Click="Save_Click"/>
+    </StackPanel>
+  </Grid>
+</Window>
