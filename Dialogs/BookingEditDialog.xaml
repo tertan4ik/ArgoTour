@@ -6,56 +6,121 @@
         Width="720" Height="520"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize">
-  <Grid Margin="16">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="*"/>
-      <RowDefinition Height="Auto"/>
-    </Grid.RowDefinitions>
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-    <Grid>
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="12"/>
-        <ColumnDefinition Width="*"/>
-      </Grid.ColumnDefinitions>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-      <StackPanel Grid.Column="0">
-        <TextBlock Text="Тур" Margin="0,0,0,6"/>
-        <ComboBox ItemsSource="{Binding Tours}" SelectedItem="{Binding SelectedTour}" DisplayMemberPath="Title" Margin="0,0,0,12"/>
+            <!-- Левая колонка -->
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Тур" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding Tours}" 
+                  SelectedItem="{Binding SelectedTour}" 
+                  DisplayMemberPath="Title" 
+                  Margin="0,0,0,12">
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignComboBox}">
+                            <Setter Property="materialDesign:HintAssist.Hint" Value="Выберите тур"/>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
 
-        <TextBlock Text="Клиент" Margin="0,0,0,6"/>
-        <ComboBox ItemsSource="{Binding Clients}" SelectedItem="{Binding SelectedClient}" DisplayMemberPath="FullName" Margin="0,0,0,12"/>
+                <TextBlock Text="Клиент" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding Clients}" 
+                  SelectedItem="{Binding SelectedClient}" 
+                  DisplayMemberPath="FullName" 
+                  Margin="0,0,0,12">
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignComboBox}">
+                            <Setter Property="materialDesign:HintAssist.Hint" Value="Выберите клиента"/>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
 
-        <TextBlock Text="Сотрудник" Margin="0,0,0,6"/>
-        <ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding SelectedEmployee}" DisplayMemberPath="FullName" Margin="0,0,0,12"/>
+                <TextBlock Text="Сотрудник" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding Employees}" 
+                  SelectedItem="{Binding SelectedEmployee}" 
+                  DisplayMemberPath="FullName" 
+                  Margin="0,0,0,12">
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignComboBox}">
+                            <Setter Property="materialDesign:HintAssist.Hint" Value="Выберите сотрудника"/>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
 
-        <TextBlock Text="Дата бронирования" Margin="0,0,0,6"/>
-        <DatePicker SelectedDate="{Binding Model.BookingDate}" />
-      </StackPanel>
+                <TextBlock Text="Дата бронирования" Margin="0,0,0,6"/>
+                <DatePicker SelectedDate="{Binding Model.BookingDate}" />
+            </StackPanel>
 
-      <StackPanel Grid.Column="2">
-        <TextBlock Text="Отель" Margin="0,0,0,6"/>
-                <ComboBox ItemsSource="{Binding Hotels}"
-          SelectedItem="{Binding SelectedHotel, Mode=TwoWay}"
-          DisplayMemberPath="Name"
-          Margin="0,0,0,12"/>
-
+            <!-- Правая колонка -->
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="Отель" Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding FilteredHotels}"
+                  SelectedItem="{Binding SelectedHotel}"
+                  DisplayMemberPath="Name"
+                  Margin="0,0,0,12">
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignComboBox}">
+                            <Setter Property="materialDesign:HintAssist.Hint" Value="Выберите отель"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding FilteredHotels.Count}" Value="0">
+                                    <Setter Property="materialDesign:HintAssist.Hint" Value="Нет отелей в городе тура"/>
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
 
                 <TextBlock Text="Номер" Margin="0,0,0,6"/>
-        <ComboBox ItemsSource="{Binding Rooms}" SelectedItem="{Binding SelectedRoom}" DisplayMemberPath="RoomNumber" Margin="0,0,0,12"/>
+                <ComboBox ItemsSource="{Binding Rooms}" 
+                  SelectedItem="{Binding SelectedRoom}" 
+                  DisplayMemberPath="RoomNumber" 
+                  Margin="0,0,0,12">
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignComboBox}">
+                            <Setter Property="materialDesign:HintAssist.Hint" Value="Выберите номер"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Rooms.Count}" Value="0">
+                                    <Setter Property="materialDesign:HintAssist.Hint" Value="Нет номеров в отеле"/>
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
 
-        <TextBlock Text="Статус" Margin="0,0,0,6"/>
-        <ComboBox SelectedIndex="{Binding Model.Status}" Margin="0,0,0,12">
-          <ComboBoxItem Content="Создано"/>
-          <ComboBoxItem Content="Подтверждено"/>
-          <ComboBoxItem Content="Отменено"/>
-        </ComboBox>
-      </StackPanel>
+                <TextBlock Text="Статус" Margin="0,0,0,6"/>
+                <ComboBox SelectedIndex="{Binding Model.Status}" Margin="0,0,0,12">
+                    <ComboBoxItem Content="Создано"/>
+                    <ComboBoxItem Content="Подтверждено"/>
+                    <ComboBoxItem Content="Отменено"/>
+                </ComboBox>
+            </StackPanel>
+        </Grid>
+
+        <!-- Кнопки -->
+        <StackPanel Grid.Row="1" 
+                Orientation="Horizontal" 
+                HorizontalAlignment="Right" 
+                Margin="0,16,0,0">
+            <Button Content="Отмена" 
+              Style="{StaticResource MaterialDesignOutlinedButton}" 
+              Margin="0,0,8,0" 
+              IsCancel="True"/>
+            <Button Content="Сохранить" 
+              Style="{StaticResource MaterialDesignRaisedButton}" 
+              IsDefault="True" 
+              Click="Save_Click"/>
+        </StackPanel>
     </Grid>
-
-    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-      <Button Content="Отмена" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" IsCancel="True"/>
-      <Button Content="Сохранить" Style="{StaticResource MaterialDesignRaisedButton}" IsDefault="True" Click="Save_Click"/>
-    </StackPanel>
-  </Grid>
 </Window>

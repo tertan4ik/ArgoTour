@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ArgoTour")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ebeb5e2b071ced7e02ef9248802cb2e84149c90a")]
 [assembly: System.Reflection.AssemblyProductAttribute("ArgoTour")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ArgoTour")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

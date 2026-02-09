@@ -10,19 +10,34 @@ namespace ArgoTour.Wpf.Dialogs;
 public partial class BookingEditDialog : Window, INotifyPropertyChanged
 {
     private readonly BookingService _service;
+    private Tour? _selectedTour;
 
     public Booking Model { get; }
 
     public List<Tour> Tours { get; }
-    public List<Hotel> Hotels { get; }
+    public List<Hotel> AllHotels { get; }
     public List<Client> Clients { get; }
     public List<Employee> Employees { get; }
 
+    public ObservableCollection<Hotel> FilteredHotels { get; } = new();
     public ObservableCollection<Room> Rooms { get; } = new();
 
-    public Tour? SelectedTour { get; set; }
-    public Client? SelectedClient { get; set; }
-    public Employee? SelectedEmployee { get; set; }
+    public Tour? SelectedTour
+    {
+        get => _selectedTour;
+        set
+        {
+            if (_selectedTour == value) return;
+            _selectedTour = value;
+            OnPropertyChanged();
+
+            if (_selectedTour != null)
+            {
+                Model.TourId = _selectedTour.Id;
+                FilterHotels();
+            }
+        }
+    }
 
     private Hotel? _selectedHotel;
     public Hotel? SelectedHotel
@@ -37,7 +52,11 @@ public partial class BookingEditDialog : Window, INotifyPropertyChanged
             if (_selectedHotel != null)
             {
                 Model.HotelId = _selectedHotel.Id;
-                _ = ReloadRoomsAsync(_selectedHotel.Id);
+                _ = LoadRoomsAsync(_selectedHotel.Id);
+            }
+            else
+            {
+                Rooms.Clear();
             }
         }
     }
@@ -51,6 +70,30 @@ public partial class BookingEditDialog : Window, INotifyPropertyChanged
             _selectedRoom = value;
             OnPropertyChanged();
             if (_selectedRoom != null) Model.RoomId = _selectedRoom.Id;
+        }
+    }
+
+    private Client? _selectedClient;
+    public Client? SelectedClient
+    {
+        get => _selectedClient;
+        set
+        {
+            _selectedClient = value;
+            OnPropertyChanged();
+            if (_selectedClient != null) Model.ClientId = _selectedClient.Id;
+        }
+    }
+
+    private Employee? _selectedEmployee;
+    public Employee? SelectedEmployee
+    {
+        get => _selectedEmployee;
+        set
+        {
+            _selectedEmployee = value;
+            OnPropertyChanged();
+            if (_selectedEmployee != null) Model.EmployeeId = _selectedEmployee.Id;
         }
     }
 
@@ -68,52 +111,133 @@ public partial class BookingEditDialog : Window, INotifyPropertyChanged
         _service = service;
 
         Tours = tours;
-        Hotels = hotels;
+        AllHotels = hotels;
         Clients = clients;
         Employees = employees;
 
+        // Устанавливаем значения по умолчанию
         if (Model.BookingDate == default) Model.BookingDate = DateTime.Today;
 
-        SelectedTour = tours.FirstOrDefault(t => t.Id == model.TourId) ?? tours.FirstOrDefault();
-        SelectedClient = clients.FirstOrDefault(c => c.Id == model.ClientId) ?? clients.FirstOrDefault();
-        SelectedEmployee = employees.FirstOrDefault(e => e.Id == model.EmployeeId) ?? employees.FirstOrDefault();
+        // Восстанавливаем выбранные значения из модели
+        SelectedTour = tours.FirstOrDefault(t => t.Id == model.TourId);
+        SelectedClient = clients.FirstOrDefault(c => c.Id == model.ClientId);
+        SelectedEmployee = employees.FirstOrDefault(e => e.Id == model.EmployeeId);
 
-        SelectedHotel = hotels.FirstOrDefault(h => h.Id == model.HotelId) ?? hotels.FirstOrDefault();
+        // Инициализируем отели на основе выбранного тура (или показываем все, если тур не выбран)
+        FilterHotels();
 
-        if (SelectedTour != null) Model.TourId = SelectedTour.Id;
-        if (SelectedClient != null) Model.ClientId = SelectedClient.Id;
-        if (SelectedEmployee != null) Model.EmployeeId = SelectedEmployee.Id;
-        if (SelectedHotel != null) Model.HotelId = SelectedHotel.Id;
+        // Восстанавливаем выбранный отель и комнату
+        var initialHotel = FilteredHotels.FirstOrDefault(h => h.Id == model.HotelId);
+        if (initialHotel != null)
+        {
+            SelectedHotel = initialHotel;
+            _ = LoadRoomsAsync(initialHotel.Id);
+        }
 
         DataContext = this;
-
-        if (SelectedHotel != null)
-            _ = ReloadRoomsAsync(SelectedHotel.Id);
     }
 
-    private async Task ReloadRoomsAsync(int hotelId)
+    private void FilterHotels()
     {
-        var list = await _service.GetRoomsByHotelAsync(hotelId);
+        FilteredHotels.Clear();
 
-        Application.Current.Dispatcher.Invoke(() =>
+        if (SelectedTour == null || string.IsNullOrEmpty(SelectedTour.Country) || string.IsNullOrEmpty(SelectedTour.City))
         {
-            Rooms.Clear();
-            foreach (var r in list) Rooms.Add(r);
+            // Если тур не выбран или нет страны/города, показываем все отели
+            foreach (var hotel in AllHotels)
+            {
+                FilteredHotels.Add(hotel);
+            }
+        }
+        else
+        {
+            // Фильтруем отели по стране и городу тура (регистронезависимо)
+            foreach (var hotel in AllHotels)
+            {
+                if (hotel.Country.Equals(SelectedTour.Country, StringComparison.OrdinalIgnoreCase) &&
+                    hotel.City.Equals(SelectedTour.City, StringComparison.OrdinalIgnoreCase))
+                {
+                    FilteredHotels.Add(hotel);
+                }
+            }
+        }
 
-            SelectedRoom = Rooms.FirstOrDefault(r => r.Id == Model.RoomId) ?? Rooms.FirstOrDefault();
-            if (SelectedRoom != null) Model.RoomId = SelectedRoom.Id;
-        });
+        // Если выбранный отель больше не в списке, сбрасываем его
+        if (SelectedHotel != null && !FilteredHotels.Contains(SelectedHotel))
+        {
+            SelectedHotel = null;
+            Rooms.Clear();
+        }
+    }
+
+    private async Task LoadRoomsAsync(int hotelId)
+    {
+        try
+        {
+            var rooms = await _service.GetRoomsByHotelAsync(hotelId);
+
+            Application.Current.Dispatcher.Invoke(() =>
+            {
+                Rooms.Clear();
+                foreach (var room in rooms)
+                {
+                    Rooms.Add(room);
+                }
+
+                // Восстанавливаем выбранную комнату
+                SelectedRoom = Rooms.FirstOrDefault(r => r.Id == Model.RoomId);
+            });
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Ошибка загрузки номеров: {ex.Message}", "Ошибка",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
-        if (SelectedTour == null || SelectedHotel == null || SelectedRoom == null || SelectedClient == null || SelectedEmployee == null)
+        // Валидация
+        if (SelectedTour == null)
         {
-            MessageBox.Show("Заполни все поля (тур/отель/номер/клиент/сотрудник).",
+            MessageBox.Show("Выберите тур.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (SelectedHotel == null)
+        {
+            MessageBox.Show("Выберите отель.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (SelectedRoom == null)
+        {
+            MessageBox.Show("Выберите номер.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (SelectedClient == null)
+        {
+            MessageBox.Show("Выберите клиента.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (SelectedEmployee == null)
+        {
+            MessageBox.Show("Выберите сотрудника.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        // Проверяем, что отель соответствует туру по стране и городу
+        if (!SelectedHotel.Country.Equals(SelectedTour.Country, StringComparison.OrdinalIgnoreCase) ||
+            !SelectedHotel.City.Equals(SelectedTour.City, StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show("Отель должен находиться в той же стране и городе, что и выбранный тур.",
                 "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
+        // Сохраняем данные в модель
         Model.TourId = SelectedTour.Id;
         Model.HotelId = SelectedHotel.Id;
         Model.RoomId = SelectedRoom.Id;

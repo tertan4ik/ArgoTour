@@ -315,3 +315,5 @@ C:\TRIZBD\ArgoTour\ArgoTour\obj\Debug\net8.0-windows\refint\ArgoTour.dll
 C:\TRIZBD\ArgoTour\ArgoTour\obj\Debug\net8.0-windows\ArgoTour.pdb
 C:\TRIZBD\ArgoTour\ArgoTour\obj\Debug\net8.0-windows\ArgoTour.genruntimeconfig.cache
 C:\TRIZBD\ArgoTour\ArgoTour\obj\Debug\net8.0-windows\ref\ArgoTour.dll
+C:\TRIZBD\ArgoTour\ArgoTour\obj\Debug\net8.0-windows\ArgoTour.sourcelink.json
+C:\TRIZBD\ArgoTour\ArgoTour\obj\Debug\net8.0-windows\ArgoTour_MarkupCompile.lref
